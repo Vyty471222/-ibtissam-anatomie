@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ibtissam🐱 — Anatomie 3D</title>
+<style>
+:root{--bg:#090e16;--panel:#111a27;--panel2:#172334;--line:#26364a;--text:#edf4fb;--muted:#9aacc0;--cyan:#38d9d0;--gold:#f3c66b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0d1520}
+.brand{font-size:18px;font-weight:750;letter-spacing:.2px}.brand span{color:var(--cyan)}.top{display:flex;gap:9px;align-items:center}
+button,select,input{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}button.active{background:#16413f;border-color:var(--cyan);color:#9ffbf3}
+main{display:grid;grid-template-columns:235px minmax(300px,1fr) 285px;height:calc(100vh - 62px);min-height:580px}
+aside{background:var(--panel);padding:17px 13px;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+h2{font-size:16px;margin:5px 0 13px}h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:20px 0 8px}
+input{width:100%;margin-bottom:12px;background:#0c1420}
+.system{width:100%;display:flex;align-items:center;gap:9px;text-align:left;margin:4px 0;background:transparent;border:0;padding:10px;border-radius:8px;color:#c7d4e2}
+.system.selected{background:#1a303c;color:#a2fff5}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.bonelist{display:grid;gap:3px}.bone{width:100%;text-align:left;background:transparent;border:0;color:#c5d1df;padding:8px 10px}.bone:hover,.bone.selected{background:#1b2c3c;color:var(--cyan)}
+.viewer{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1b2939 0,#0b121d 58%,#080d15 100%)}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.viewtitle{position:absolute;top:18px;left:20px;pointer-events:none}.viewtitle strong{font-size:17px}.viewtitle small{display:block;color:var(--muted);margin-top:3px}
+.controls{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:min(94%,650px)}
+.hint{position:absolute;bottom:75px;left:50%;transform:translateX(-50%);color:#a9bacb;font-size:12px;white-space:nowrap;pointer-events:none}
+.paneltag{color:var(--gold);font-size:12px;margin-bottom:9px}.infoTitle{font-size:22px;font-weight:750;margin:5px 0 12px}.sub{color:var(--cyan);font-weight:650;margin-bottom:18px}
+.infoBlock{margin:15px 0}.infoBlock b{display:block;margin-bottom:5px}.infoBlock p{color:#c2cfdd;margin:0}
+.notice{padding:11px;border:1px solid #34475c;border-radius:10px;color:#b7c8d9;background:#101b29;font-size:12px;margin-top:18px}
+#toast{position:absolute;top:18px;right:18px;background:#173b3a;border:1px solid var(--cyan);padding:9px 13px;border-radius:9px;display:none}
+@media(max-width:1000px){main{grid-template-columns:200px minmax(280px,1fr)}.right{display:none}}
+@media(max-width:650px){header{height:auto;min-height:58px;padding:8px 10px;gap:8px;flex-wrap:wrap}.brand{font-size:14px}.top button{padding:7px 9px}main{display:flex;flex-direction:column;height:auto;min-height:calc(100vh - 58px)}.left{display:block;border:0;border-bottom:1px solid var(--line);max-height:190px;padding:10px 12px}.left h2{margin:0 0 8px}.left h3{display:none}#systems{display:flex;overflow-x:auto;gap:5px;margin-bottom:8px}.system{white-space:nowrap;width:auto;flex:none;padding:7px 9px}.bonelist{display:flex;overflow-x:auto;gap:5px}.bone{white-space:nowrap;width:auto;flex:none;background:#172334;border-radius:7px}input{margin-bottom:7px}.viewer{height:68vh;min-height:470px}.hint{font-size:10px;bottom:82px}.controls{bottom:10px;gap:5px}.controls button{padding:7px 8px;font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand">IBTISSAM🐱 <span>ANATOMIE 3D</span></div><div class="top"><span style="color:var(--muted)">FR</span><button id="quizBtn">S’entraîner</button></div></header>
+<main>
+<aside class="left">
+<h2>Explorer l’anatomie</h2>
+<input id="search" placeholder="Chercher un os…">
+<h3>Systèmes</h3>
+<div id="systems"></div>
+<h3 id="listHeading">Os et structures osseuses</h3>
+<div class="bonelist" id="boneList"></div>
+</aside>
+<section class="viewer">
+<div id="stage"></div><div class="viewtitle"><strong id="viewName">Système squelettique</strong><small>Modèle pédagogique interactif</small></div><div id="toast"></div>
+<div class="hint">Glisser pour tourner · Molette pour zoomer · Cliquer sur une partie</div>
+<div class="controls">
+<button id="hideBtn">Masquer</button><button id="transBtn">Transparent</button><button id="showBtn" class="active">Visible</button><button id="labelsBtn">✧ Légendes</button><button id="rotateBtn">↻ Tourner</button><button id="resetBtn">◎ Recentrer</button>
+</div>
+</section>
+<aside class="right">
+<div class="paneltag">● Système squelettique</div>
+<div class="infoTitle" id="infoTitle">Colonne vertébrale</div>
+<div class="sub" id="infoSub">33 vertèbres · 5 régions</div>
+<div class="infoBlock"><b>Rôle</b><p id="role">Soutient le tronc et protège la moelle épinière.</p></div>
+<div class="infoBlock"><b>Situation</b><p id="place">Au centre du dos, du crâne jusqu’au bassin.</p></div>
+<div class="infoBlock"><b>Description</b><p id="desc">Elle comprend 7 vertèbres cervicales, 12 thoraciques, 5 lombaires, 5 sacrées soudées et généralement 3 à 5 coccygiennes.</p></div>
+<div class="notice" id="notice">Modèle pédagogique schématique : les formes ne représentent pas encore chaque os ou organe avec une précision anatomique complète.</div>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const stage=document.getElementById('stage');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);camera.position.set(0,1.1,9);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x293448,2.1));
+const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(4,7,6);scene.add(light);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.2,0);
+const root=new THREE.Group();scene.add(root);
+const boneMat=new THREE.MeshStandardMaterial({color:0xe8dfc9,roughness:.78});
+const jointMat=new THREE.MeshStandardMaterial({color:0xc9c0aa,roughness:.8});
+const selectedMat=new THREE.MeshStandardMaterial({color:0x36d9d0,roughness:.5});
+const groups={};const clickable=[];
+function group(id){const g=new THREE.Group();g.userData.id=id;root.add(g);groups[id]=g;return g}
+function sphere(g,x,y,z,sx,sy,sz,mat=boneMat){const m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.userData.id=g.userData.id;g.add(m);clickable.push(m);return m}
+function rod(g,a,b,r1=.055,r2=.055,mat=boneMat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.userData.id=g.userData.id;g.add(m);clickable.push(m);return m}
+function capsule(g,a,b,r=.07,mat=boneMat){rod(g,a,b,r,r,mat);sphere(g,...a,r,r,r,jointMat);sphere(g,...b,r,r,r,jointMat)}
+// Skull
+let g=group('Crâne');sphere(g,0,2.95,0,.48,.57,.43);sphere(g,0,2.55,.12,.34,.32,.34);sphere(g,-.16,2.52,.39,.12,.09,.08);sphere(g,.16,2.52,.39,.12,.09,.08);
+// spine and pelvis
+g=group('Colonne vertébrale');for(let i=0;i<17;i++){let y=2.25-i*.22;sphere(g,0,y,-.02,.13,.085,.12,jointMat);if(i<16){rod(g,[0,y-.06,-.02],[0,y-.16,-.02],.045,.045)}}
+g=group('Bassin');sphere(g,0,-1.42,0,.58,.32,.27);rod(g,[-.48,-1.35,0],[-.28,-1.72,0],.11,.1);rod(g,[.48,-1.35,0],[.28,-1.72,0],.11,.1);
+// ribs
+g=group('Côtes');for(let i=0;i<12;i++){let y=1.55-i*.105,w=.48+Math.sin(i/12*Math.PI)*.28;for(let s of [-1,1]){let pts=[[s*.08,y,0],[s*w*.65,y-.02,.12],[s*w,y-.15,.02]];rod(g,pts[0],pts[1],.045,.04);rod(g,pts[1],pts[2],.04,.035)}}
+// clavicles and scapulae
+g=group('Clavicules et omoplates');for(let s of [-1,1]){rod(g,[0,1.82,.02],[s*.72,1.78,.02],.07,.06);sphere(g,s*.78,1.5,-.12,.16,.3,.07)}
+// arms
+g=group('Membres supérieurs');for(let s of [-1,1]){capsule(g,[s*.78,1.55,0],[s*1.05,.65,0],.085);capsule(g,[s*1.05,.65,0],[s*1.18,-.15,.03],.065);sphere(g,s*1.2,-.28,.03,.13,.18,.07);for(let j=0;j<4;j++)capsule(g,[s*(1.2+j*.045),-.38,.03],[s*(1.23+j*.07),-.78,.05],.025);capsule(g,[s*1.12,-.35,.04],[s*1.02,-.67,.05],.022)}
+// legs
+g=group('Membres inférieurs');for(let s of [-1,1]){capsule(g,[s*.28,-1.62,0],[s*.38,-2.65,0],.12);sphere(g,s*.38,-2.7,.1,.14,.14,.14);capsule(g,[s*.38,-2.76,0],[s*.4,-3.75,.02],.085);sphere(g,s*.4,-3.88,.16,.14,.12,.3);for(let j=0;j<4;j++)capsule(g,[s*(.31+j*.055),-3.91,.25],[s*(.3+j*.07),-4.2,.35],.025)}
+const data={
+'Os frontal':['Os du crâne · os impair','Protège la partie antérieure de l’encéphale et participe à la formation du front et des orbites.','À l’avant du crâne, au-dessus des orbites.','Os plat qui forme le front, le toit des orbites et une partie de la cavité nasale.','Crâne'],
+'Os pariétal':['Os du crâne · 2 os','Protège les régions supérieures et latérales de l’encéphale.','Au sommet et sur les côtés du crâne.','Les deux os pariétaux s’unissent sur la ligne médiane par la suture sagittale.','Crâne'],
+'Os temporal':['Os du crâne · 2 os','Participe à la protection de l’encéphale et accueille les structures de l’oreille.','Sur les côtés et à la base du crâne.','Il comprend notamment la région pétreuse qui abrite des structures de l’oreille moyenne et interne.','Crâne'],
+'Os occipital':['Os du crâne · os impair','Protège la partie postérieure de l’encéphale et relie le crâne à la colonne vertébrale.','À l’arrière et à la base du crâne.','Il présente le foramen magnum, large ouverture par laquelle passe la moelle allongée.','Crâne'],
+'Os sphénoïde':['Os du crâne · os impair','Participe à la base du crâne et aux parois des orbites.','Au centre de la base du crâne.','Os complexe en forme de papillon ; il porte la selle turcique où se loge l’hypophyse.','Crâne'],
+'Os ethmoïde':['Os du crâne · os impair','Participe à la cavité nasale, aux orbites et à la séparation des fosses nasales.','Entre les orbites, à la partie antérieure de la base du crâne.','Il comprend la lame criblée, la lame perpendiculaire et les labyrinthes ethmoïdaux.','Crâne'],
+'Os zygomatique':['Os de la face · 2 os','Forme la proéminence de la joue et participe à la paroi latérale de l’orbite.','De chaque côté de la face, sous et latéralement à l’orbite.','Il s’articule avec le frontal, le maxillaire, le temporal et le sphénoïde.','Crâne'],
+'Maxillaire':['Os de la face · 2 os','Porte les dents supérieures et participe au palais dur, aux orbites et aux fosses nasales.','Au centre de la partie supérieure de la face.','Les deux maxillaires s’unissent au milieu ; ils contiennent les alvéoles dentaires supérieures.','Crâne'],
+'Mandibule':['Os de la face · os mobile','Porte les dents inférieures et permet les mouvements nécessaires à la mastication et à la parole.','À la partie inférieure de la face.','C’est le seul os mobile du crâne ; elle comprend un corps horizontal et deux branches montantes.','Crâne'],
+'Os nasal':['Os de la face · 2 os','Contribue à former le squelette osseux du nez.','À la racine du nez.','Petits os plats qui s’unissent sur la ligne médiane et s’articulent avec l’os frontal et les maxillaires.','Crâne'],
+'Vertèbres cervicales C1–C7':['7 vertèbres','Soutiennent la tête et permettent une grande partie des mouvements du cou.','Dans le cou, entre le crâne et le thorax.','C1 est l’atlas, C2 l’axis ; les autres vertèbres cervicales présentent généralement un foramen transversaire.','Colonne vertébrale'],
+'Vertèbres thoraciques T1–T12':['12 vertèbres','Participent au soutien du thorax et s’articulent avec les côtes.','Dans le haut et le milieu du dos.','Elles possèdent des facettes articulaires costales pour les côtes et contribuent à la cyphose thoracique.','Colonne vertébrale'],
+'Vertèbres lombaires L1–L5':['5 vertèbres','Supportent une grande partie du poids du tronc et permettent flexion et extension.','Dans le bas du dos.','Elles sont volumineuses, avec un corps vertébral robuste adapté aux charges mécaniques.','Colonne vertébrale'],
+'Sacrum':['5 vertèbres soudées','Transmet le poids du tronc vers le bassin et stabilise l’anneau pelvien.','À la base de la colonne, entre les deux os coxaux.','Os triangulaire formé par la fusion de cinq vertèbres sacrées ; il s’articule avec L5 et le coccyx.','Colonne vertébrale'],
+'Coccyx':['Généralement 3 à 5 vertèbres soudées','Fournit des points d’attache à certains ligaments et muscles du plancher pelvien.','À l’extrémité inférieure du sacrum.','Petit os terminal de la colonne vertébrale, de forme triangulaire.','Colonne vertébrale'],
+'Côtes vraies (1–7)':['7 paires','Protègent les organes thoraciques et participent aux mouvements respiratoires.','Partie supérieure de la cage thoracique.','Elles rejoignent directement le sternum par leur cartilage costal.','Côtes'],
+'Côtes fausses (8–10)':['3 paires','Participent à la protection du thorax et à sa mobilité respiratoire.','Sous les côtes vraies.','Leur cartilage rejoint celui de la côte située au-dessus au lieu de s’attacher directement au sternum.','Côtes'],
+'Côtes flottantes (11–12)':['2 paires','Protègent partiellement les structures postérieures de l’abdomen supérieur.','À la partie inférieure de la cage thoracique.','Leur extrémité antérieure n’est pas reliée au sternum.','Côtes'],
+'Sternum':['Os plat · 3 parties principales','Protège les organes thoraciques en avant et sert d’ancrage aux cartilages costaux.','Au milieu de la partie antérieure du thorax.','Il comprend le manubrium, le corps du sternum et le processus xiphoïde.','Côtes'],
+'Clavicule':['Os long · 2 os','Relie le membre supérieur au tronc et maintient l’épaule à distance du thorax.','À l’avant de l’épaule, entre le sternum et l’acromion.','Os en forme de S qui s’articule médialement avec le sternum et latéralement avec l’acromion de la scapula.','Clavicules et omoplates'],
+'Scapula (omoplate)':['Os plat · 2 os','Participe à l’articulation de l’épaule et permet l’attache de nombreux muscles.','À l’arrière du thorax, de chaque côté.','Os triangulaire présentant notamment l’épine, l’acromion, le processus coracoïde et la cavité glénoïdale.','Clavicules et omoplates'],
+'Humérus':['Os long','Forme le squelette du bras et participe aux articulations de l’épaule et du coude.','Entre la scapula et les os de l’avant-bras.','Son extrémité proximale comprend la tête humérale ; son extrémité distale s’articule avec le radius et l’ulna.','Membres supérieurs'],
+'Radius':['Os long','Participe aux mouvements de l’avant-bras et du poignet, notamment la pronation et la supination.','Côté latéral de l’avant-bras, du côté du pouce en position anatomique.','Il s’articule avec l’humérus, l’ulna et plusieurs os du carpe.','Membres supérieurs'],
+'Ulna (cubitus)':['Os long','Stabilise l’avant-bras et forme une partie importante de l’articulation du coude.','Côté médial de l’avant-bras, du côté du petit doigt.','Son extrémité proximale présente l’olécrâne, qui forme la pointe du coude.','Membres supérieurs'],
+'Os du carpe':['8 os par poignet','Permettent la mobilité et la stabilité du poignet.','Entre l’avant-bras et les métacarpiens.','Deux rangées : scaphoïde, lunatum, triquetrum, pisiforme ; trapèze, trapézoïde, capitatum et hamatum.','Membres supérieurs'],
+'Métacarpiens':['5 os par main','Forment le squelette de la paume et transmettent les forces vers les doigts.','Entre le carpe et les phalanges.','Numérotés de I à V à partir du pouce ; chaque os possède une base, un corps et une tête.','Membres supérieurs'],
+'Phalanges de la main':['14 par main','Permettent les mouvements fins des doigts et la préhension.','Dans les doigts.','Chaque doigt possède trois phalanges, sauf le pouce qui en possède deux.','Membres supérieurs'],
+'Os coxal':['2 os','Forme le bassin, protège des organes pelviens et transmet le poids du tronc aux membres inférieurs.','De chaque côté du sacrum.','Chaque os coxal résulte de la fusion de l’ilion, de l’ischion et du pubis ; il présente l’acétabulum.','Bassin'],
+'Fémur':['Os long le plus volumineux','Supporte le poids du corps et participe à la marche et aux mouvements de la hanche et du genou.','Dans la cuisse, entre la hanche et le genou.','Il comprend une tête, un col, un corps et des condyles distaux qui s’articulent avec le tibia.','Membres inférieurs'],
+'Patella (rotule)':['Os sésamoïde','Protège l’avant du genou et améliore l’efficacité du muscle quadriceps.','À l’avant de l’articulation du genou.','Os inclus dans le tendon du quadriceps ; sa face postérieure s’articule avec le fémur.','Membres inférieurs'],
+'Tibia':['Os long','Supporte la majeure partie du poids transmis à la jambe.','Côté médial de la jambe.','Son extrémité supérieure participe au genou ; son extrémité inférieure forme la malléole médiale.','Membres inférieurs'],
+'Fibula (péroné)':['Os long','Stabilise la cheville et sert de point d’attache musculaire.','Côté latéral de la jambe.','Plus fin que le tibia, il participe peu au support direct du poids ; son extrémité inférieure forme la malléole latérale.','Membres inférieurs'],
+'Os du tarse':['7 os par pied','Constituent l’arrière-pied et une partie du médio-pied, essentiels à l’appui et à la marche.','Entre la jambe et les métatarsiens.','Comprennent le talus, le calcanéus, le naviculaire, le cuboïde et les trois cunéiformes.','Membres inférieurs'],
+'Métatarsiens':['5 os par pied','Forment l’armature du milieu du pied et participent à la répartition des appuis.','Entre le tarse et les phalanges des orteils.','Numérotés de I à V ; le premier métatarsien est situé du côté du gros orteil.','Membres inférieurs'],
+'Phalanges du pied':['14 par pied','Participent à l’équilibre et à la propulsion pendant la marche.','Dans les orteils.','Chaque orteil possède généralement trois phalanges, sauf le gros orteil qui en possède deux.','Membres inférieurs']
+};
+let current='Vertèbres lombaires L1–L5', transparent=false, hidden=false, labels=true, spinning=false;
+function select(id){if(!data[id])return;current=id;const d=data[id],region=d[4];document.getElementById('infoTitle').textContent=id;document.getElementById('infoSub').textContent=d[0];document.getElementById('role').textContent=d[1];document.getElementById('place').textContent=d[2];document.getElementById('desc').textContent=d[3];document.querySelectorAll('.bone').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));Object.entries(groups).forEach(([k,v])=>v.traverse(o=>{if(o.isMesh)o.material=(k===region?selectedMat:boneMat);}));}
+function buildList(filter=''){const el=document.getElementById('boneList');el.innerHTML='';Object.keys(data).filter(x=>(x+' '+data[x][4]).toLowerCase().includes(filter.toLowerCase())).forEach(id=>{let b=document.createElement('button');b.className='bone'+(id===current?' selected':'');b.textContent=id;b.dataset.id=id;b.onclick=()=>select(id);el.appendChild(b)});if(!el.children.length)el.innerHTML='<div style="padding:9px;color:#9aacc0">Aucun résultat.</div>'}
+
+const moduleRoot=new THREE.Group();moduleRoot.visible=false;scene.add(moduleRoot);
+const moduleMat=new THREE.MeshStandardMaterial({color:0xc86b55,roughness:.72});
+const nerveMat=new THREE.MeshStandardMaterial({color:0xe8c45c,roughness:.6});
+const muscleMat=new THREE.MeshStandardMaterial({color:0x9f3548,roughness:.75});
+let activeModule='Système squelettique', activeItem=current;
+const modules={
+'Organes internes':{
+'Foie':['Organe digestif annexe','Produit la bile, transforme et stocke des nutriments, participe à la détoxification et à la synthèse de protéines plasmatiques.','Quadrant supérieur droit de l’abdomen, sous le diaphragme.','Grand organe divisé en lobes. Il reçoit du sang par la veine porte hépatique et l’artère hépatique ; le sang repart par les veines hépatiques. La bile rejoint les voies biliaires.'],
+'Pancréas':['Glande mixte','Participe à la digestion grâce aux enzymes pancréatiques et régule la glycémie grâce à l’insuline et au glucagon.','En arrière de l’estomac, transversalement dans la partie supérieure de l’abdomen.','Comprend tête, processus unciné, col, corps et queue. Le canal pancréatique conduit les sécrétions vers le duodénum.'],
+'Estomac':['Organe du tube digestif','Mélange les aliments, commence la digestion des protéines et transforme le bol alimentaire en chyme.','Partie supérieure gauche de l’abdomen, entre l’œsophage et le duodénum.','Présente le cardia, le fundus, le corps, l’antre et le pylore. Sa muqueuse sécrète notamment acide chlorhydrique et enzymes.'],
+'Intestin grêle':['Duodénum, jéjunum, iléon','Assure l’essentiel de la digestion finale et de l’absorption des nutriments.','Au centre de l’abdomen, entre l’estomac et le gros intestin.','Le duodénum reçoit la bile et le suc pancréatique ; le jéjunum et l’iléon possèdent des villosités qui augmentent la surface d’absorption.'],
+'Gros intestin':['Cæcum, côlon, rectum','Absorbe une partie de l’eau et des électrolytes et forme les matières fécales.','Encadre une grande partie de l’intestin grêle.','Comprend le cæcum et l’appendice, le côlon ascendant, transverse, descendant, sigmoïde, puis le rectum.'],
+'Vésicule biliaire':['Réservoir de bile','Stocke et concentre la bile produite par le foie, puis la libère dans le duodénum.','Sous la face inférieure du foie.','La bile passe par le canal cystique puis le cholédoque pour rejoindre le duodénum.'],
+'Reins':['Deux organes urinaires','Filtrent le plasma, régulent l’eau, les électrolytes et l’équilibre acido-basique, et participent à la régulation de la pression artérielle.','En arrière de la cavité abdominale, de part et d’autre de la colonne.','Chaque rein contient cortex, médulla, pyramides rénales et calices qui drainent l’urine vers le bassinet puis l’uretère.'],
+'Rate':['Organe lymphoïde','Filtre le sang, participe à la réponse immunitaire et élimine certaines cellules sanguines vieillissantes.','Dans la partie supérieure gauche de l’abdomen, près de l’estomac.','Organe richement vascularisé, composé de pulpe blanche immunitaire et de pulpe rouge.'],
+'Poumons':['Deux organes respiratoires','Assurent les échanges gazeux : entrée d’oxygène dans le sang et élimination du dioxyde de carbone.','Dans la cavité thoracique, de chaque côté du médiastin.','Le poumon droit comporte trois lobes et le gauche deux. Les échanges se font au niveau des alvéoles pulmonaires.'],
+'Cœur':['Organe musculaire creux','Propulse le sang dans la circulation pulmonaire et la circulation systémique.','Dans le médiastin, entre les poumons, légèrement à gauche.','Comporte quatre cavités : deux oreillettes et deux ventricules, séparés par des septums et munis de valves.']
+},
+'Muscles':{
+'Muscle squelettique':['Muscle strié volontaire','Produit les mouvements du squelette, maintient la posture et contribue à la production de chaleur.','Attaché le plus souvent aux os par des tendons.','Constitué de fibres musculaires longues, striées, plurinucléées. Sa contraction dépend de la commande du système nerveux somatique.'],
+'Muscle lisse':['Muscle non strié involontaire','Déplace le contenu des organes creux et règle le diamètre de certains conduits.','Parois de l’intestin, des vaisseaux, des bronches, de la vessie et de l’utérus.','Cellules fusiformes à noyau unique ; contraction lente et durable, contrôlée principalement par le système nerveux autonome et des signaux locaux.'],
+'Muscle cardiaque':['Muscle strié involontaire','Assure les contractions rythmiques du cœur et l’éjection du sang.','Myocarde, paroi musculaire du cœur.','Cellules striées ramifiées, reliées par des disques intercalaires ; activité rythmique coordonnée et modulée par le système nerveux autonome.'],
+'Deltoïde':['Muscle squelettique','Participe à l’abduction du bras et aux mouvements de l’épaule.','Recouvre l’épaule.','Possède des faisceaux antérieur, moyen et postérieur, qui contribuent à différents mouvements du bras.'],
+'Biceps brachial':['Muscle squelettique','Fléchit le coude et participe à la supination de l’avant-bras.','À l’avant du bras.','Possède deux chefs proximaux, long et court, qui se rejoignent vers un tendon distal.'],
+'Triceps brachial':['Muscle squelettique','Principal extenseur du coude.','À l’arrière du bras.','Possède trois chefs : long, latéral et médial ; ils convergent vers le tendon de l’olécrâne.'],
+'Grand pectoral':['Muscle squelettique','Rapproche le bras du tronc et participe à la flexion et à la rotation médiale de l’épaule.','À la partie antérieure du thorax.','Muscle large en éventail, avec des portions claviculaire et sternocostale.'],
+'Grand droit de l’abdomen':['Muscle squelettique','Fléchit le tronc et participe à la stabilisation de la paroi abdominale.','À l’avant de l’abdomen, de part et d’autre de la ligne blanche.','Muscle pair, parcouru par des intersections tendineuses qui dessinent les reliefs abdominaux.'],
+'Grand fessier':['Muscle squelettique','Réalise principalement l’extension et la rotation latérale de la hanche.','Région postérieure de la hanche et de la fesse.','Muscle puissant, important pour se relever, monter les escaliers et courir.'],
+'Quadriceps fémoral':['Groupe musculaire','Étend le genou et participe à la stabilisation de l’articulation.','À la face antérieure de la cuisse.','Comprend droit fémoral, vaste latéral, vaste médial et vaste intermédiaire ; se termine par le tendon quadricipital et le ligament patellaire.'],
+'Ischio-jambiers':['Groupe musculaire','Fléchit le genou et étend la hanche.','À la face postérieure de la cuisse.','Comprend le biceps fémoral, le semi-tendineux et le semi-membraneux.'],
+'Diaphragme':['Muscle squelettique respiratoire','Muscle principal de l’inspiration : sa contraction augmente le volume thoracique.','Sépare les cavités thoracique et abdominale.','Muscle en dôme avec des insertions sternales, costales et lombaires ; il est traversé par plusieurs structures anatomiques.']
+},
+'Nerfs':{
+'Nerfs crâniens I–XII':['12 paires','Transmettent des informations sensitives, motrices et autonomes entre l’encéphale et la tête, le cou et certains organes.','Émergent de l’encéphale, principalement du tronc cérébral.','Les douze paires sont : olfactif, optique, oculomoteur, trochléaire, trijumeau, abducens, facial, vestibulocochléaire, glossopharyngien, vague, accessoire et hypoglosse.'],
+'Moelle épinière':['Voie de communication du SNC','Transmet les messages entre l’encéphale et le corps et participe à l’intégration des réflexes.','Dans le canal vertébral.','Fait partie du système nerveux central ; elle donne naissance aux racines des nerfs spinaux.'],
+'Nerfs spinaux':['31 paires','Relient la moelle épinière aux territoires du tronc et des membres.','Sortent de la colonne vertébrale par les foramens intervertébraux.','On distingue 8 paires cervicales, 12 thoraciques, 5 lombaires, 5 sacrées et 1 coccygienne. Chaque nerf résulte de l’union de racines dorsale sensitive et ventrale motrice.'],
+'Plexus brachial':['Réseau nerveux C5–T1','Distribue l’innervation motrice et sensitive du membre supérieur.','Région du cou et de l’aisselle.','Formé par les rameaux antérieurs de C5 à T1 ; donne notamment les nerfs musculocutané, axillaire, radial, médian et ulnaire.'],
+'Nerf médian':['Nerf périphérique','Participe à la flexion de plusieurs muscles de l’avant-bras et à la sensibilité d’une partie de la main.','Du bras à la paume, en passant par le canal carpien.','Issu du plexus brachial ; innerve notamment des muscles thénariens et les muscles fléchisseurs concernés.'],
+'Nerf ulnaire':['Nerf périphérique','Commande plusieurs muscles intrinsèques de la main et transmet la sensibilité du bord médial de la main.','Passe derrière l’épicondyle médial du coude puis vers la main.','Issu du plexus brachial ; innerve notamment une grande partie des muscles intrinsèques de la main.'],
+'Nerf radial':['Nerf périphérique','Assure l’innervation motrice des muscles extenseurs du bras et de l’avant-bras.','Parcourt la face postérieure du bras puis se divise près du coude.','Issu du plexus brachial ; contribue à l’extension du coude, du poignet et des doigts.'],
+'Nerf sciatique':['Nerf périphérique majeur','Participe à l’innervation motrice et sensitive d’une grande partie du membre inférieur.','Région fessière, face postérieure de la cuisse, puis division vers la jambe.','Issu du plexus sacral ; se divise habituellement en nerfs tibial et fibulaire commun.'],
+'Nerf fémoral':['Nerf périphérique','Commande principalement les muscles extenseurs du genou et transmet la sensibilité de la région antérieure de la cuisse.','Passe sous le ligament inguinal vers la face antérieure de la cuisse.','Issu du plexus lombaire, principalement L2–L4.']
+},
+'Flux nerveux':{
+'Réception du stimulus':['Étape 1 · Réception','Un récepteur détecte un changement dans l’environnement ou dans le milieu intérieur.','Peau, organes sensoriels ou récepteurs internes.','Un stimulus mécanique, thermique, chimique ou lumineux est converti en signal électrique si le seuil d’activation est atteint.'],
+'Potentiel d’action':['Étape 2 · Signal électrique','Permet la propagation rapide d’un signal le long de la membrane de l’axone.','Le long de l’axone d’un neurone.','Une dépolarisation atteint le seuil, les canaux Na⁺ voltage-dépendants s’ouvrent, puis la repolarisation implique notamment les canaux K⁺. Le potentiel d’action obéit au principe du tout ou rien.'],
+'Propagation axonale':['Étape 3 · Conduction','Transporte le potentiel d’action vers les terminaisons axonales.','Le long de l’axone.','Dans un axone myélinisé, la conduction est saltatoire : le signal se régénère de nœud de Ranvier en nœud de Ranvier.'],
+'Synapse chimique':['Étape 4 · Transmission','Transmet l’information d’un neurone à une autre cellule grâce à des neurotransmetteurs.','Entre le bouton présynaptique et la membrane postsynaptique.','L’arrivée du potentiel d’action favorise l’entrée de Ca²⁺ ; des vésicules libèrent le neurotransmetteur, qui se fixe à des récepteurs postsynaptiques.'],
+'Réponse de la cellule cible':['Étape 5 · Réponse','La cellule postsynaptique produit une réponse excitatrice, inhibitrice ou un effet fonctionnel.','Neurone, fibre musculaire ou cellule glandulaire.','Selon les récepteurs et les signaux reçus, la cellule peut générer un nouveau potentiel d’action, se contracter ou modifier sa sécrétion.'],
+'Arc réflexe':['Circuit réflexe','Produit une réponse rapide et involontaire à un stimulus.','Récepteur, neurone sensitif, moelle épinière, neurone moteur et effecteur.','Le message sensitif arrive à la moelle, y est intégré, puis une commande motrice repart vers le muscle. Le cerveau reçoit aussi l’information.']
+}
+};
+function makeModuleVisual(moduleName){
+ moduleRoot.clear(); const mat=moduleName==='Muscles'?muscleMat:(moduleName==='Nerfs'||moduleName==='Flux nerveux'?nerveMat:moduleMat);
+ const sph=(x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);moduleRoot.add(m)};
+ const line=(a,b,r=.07)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),mat);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());moduleRoot.add(m)};
+ if(moduleName==='Organes internes'){
+  sph(0,1.2,0,.9,.48,.4);sph(0,.35,0,.42,.6,.32);sph(-.65,.2,0,.28,.55,.22);sph(.62,.25,0,.34,.58,.25);sph(-.1,-.65,0,.6,.22,.3);sph(.15,-1.2,0,.3,.25,.24);sph(-.85,-.75,0,.2,.38,.2);sph(.85,-.75,0,.2,.38,.2);line([-.35,1.05,0],[-.15,.6,0],.045);
+ }else if(moduleName==='Muscles'){
+  for(let side of [-1,1]){sph(side*.35,1.55,0,.24,.55,.18);sph(side*.72,.65,0,.17,.55,.15);sph(side*.28,-.55,0,.23,.7,.17);sph(side*.34,-1.55,0,.16,.6,.14);sph(side*.34,-2.35,0,.2,.25,.13)}
+  sph(0,.7,0,.35,.65,.18);sph(0,-1.3,0,.48,.35,.2);
+ }else if(moduleName==='Nerfs'){
+  line([0,2.4,0],[0,-2.5,0],.065);sph(0,2.55,0,.42,.35,.3);
+  for(let y=1.7;y>-1.9;y-=.48){line([0,y,0],[-.85,y-.32,0],.035);line([0,y,0],[.85,y-.32,0],.035)}
+  line([0,-1.5,0],[-.55,-2.45,0],.045);line([0,-1.5,0],[.55,-2.45,0],.045);
+ }else{
+  const xs=[-1.35,-.7,0,.7,1.35],ys=[0,.55,1.1,1.65,2.2];
+  for(let i=0;i<5;i++){sph(xs[i],ys[i],0,.18,.18,.18);if(i<4)line([xs[i],ys[i],0],[xs[i+1],ys[i+1],0],.035)}
+  line([-1.35,0,0],[-1.7,-.55,0],.035);line([1.35,2.2,0],[1.7,2.7,0],.035);
+ }
+}
+function selectModuleItem(id){
+ const d=modules[activeModule][id];if(!d)return;activeItem=id;
+ document.getElementById('infoTitle').textContent=id;document.getElementById('infoSub').textContent=d[0];document.getElementById('role').textContent=d[1];document.getElementById('place').textContent=d[2];document.getElementById('desc').textContent=d[3];
+ document.querySelectorAll('.bone').forEach(b=>b.classList.toggle('selected',b.dataset.id===id));
+}
+function buildModuleList(filter=''){
+ const el=document.getElementById('boneList');el.innerHTML='';
+ Object.keys(modules[activeModule]).filter(x=>(x+' '+modules[activeModule][x].join(' ')).toLowerCase().includes(filter.toLowerCase())).forEach(id=>{
+  const b=document.createElement('button');b.className='bone'+(id===activeItem?' selected':'');b.dataset.id=id;b.textContent=id;b.onclick=()=>selectModuleItem(id);el.appendChild(b);
+ });
+ if(!el.children.length)el.innerHTML='<div style="padding:9px;color:#9aacc0">Aucun résultat.</div>';
+}
+function activateModule(name){
+ activeModule=name;document.getElementById('viewName').textContent=name;document.getElementById('listHeading').textContent=name+' — éléments';document.getElementById('search').placeholder='Rechercher dans '+name+'…';
+ if(name==='Système squelettique'){moduleRoot.visible=false;root.visible=true;buildList();select(current);return}
+ root.visible=false;moduleRoot.visible=true;makeModuleVisual(name);buildModuleList();
+ const first=Object.keys(modules[name])[0];selectModuleItem(first);
+ document.getElementById('notice').textContent='Schéma 3D pédagogique simplifié : sélectionne un élément pour lire sa fiche anatomique détaillée.';
+}
+const systems=[['Os et squelette','Système squelettique'],['Organes internes','Organes internes'],['Muscles du corps','Muscles'],['Nerfs du corps','Nerfs'],['Flux nerveux','Flux nerveux']];
+const sys=document.getElementById('systems');systems.forEach(([name,key],i)=>{let b=document.createElement('button');b.className='system'+(!i?' selected':'');b.innerHTML='<span class="dot"></span>'+name;b.onclick=()=>{document.querySelectorAll('.system').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');activateModule(key)};sys.appendChild(b)});
+buildList();select(current);
+document.getElementById('search').addEventListener('input',e=>{const q=e.target.value;if(activeModule==='Système squelettique'){buildList(q);const first=Object.keys(data).find(x=>(x+' '+data[x][4]).toLowerCase().includes(q.toLowerCase()));if(first)select(first)}else{buildModuleList(q);const first=Object.keys(modules[activeModule]).find(x=>(x+' '+modules[activeModule][x].join(' ')).toLowerCase().includes(q.toLowerCase()));if(first)selectModuleItem(first)}});
+document.getElementById('hideBtn').onclick=()=>{root.visible=false;moduleRoot.visible=false;toast('Modèle masqué')};
+document.getElementById('showBtn').onclick=()=>{if(activeModule==='Système squelettique')root.visible=true;else moduleRoot.visible=true;root.traverse(o=>{if(o.isMesh)o.material=boneMat});toast('Modèle visible')};
+document.getElementById('transBtn').onclick=()=>{const target=activeModule==='Système squelettique'?root:moduleRoot;target.visible=true;target.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.3}});toast('Mode transparent')};
+document.getElementById('labelsBtn').onclick=e=>{labels=!labels;e.target.classList.toggle('active',labels);toast(labels?'Légendes activées':'Légendes désactivées')};
+document.getElementById('rotateBtn').onclick=e=>{spinning=!spinning;controls.autoRotate=spinning;controls.autoRotateSpeed=1.4;e.target.classList.toggle('active',spinning)};
+document.getElementById('resetBtn').onclick=()=>{camera.position.set(0,1.1,9);controls.target.set(0,.2,0);controls.update();root.rotation.set(0,0,0);moduleRoot.rotation.set(0,0,0)};
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.style.display='block';setTimeout(()=>el.style.display='none',1300)}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(clickable);if(hits.length)select(hits[0].object.userData.id)});
+document.getElementById('quizBtn').onclick=()=>{const q=[['Combien de vertèbres cervicales possède généralement l’être humain ?',['5','7','12'],1],['Quel os protège principalement l’encéphale ?',['Le crâne','Le fémur','Le tibia'],0],['Quel est le rôle principal de la cage thoracique ?',['Protéger des organes','Produire les globules rouges','Filtrer le sang'],0]];let n=Math.floor(Math.random()*q.length),a=prompt(q[n][0]+'\n'+q[n][1].map((v,i)=>(i+1)+'. '+v).join('\n')+'\n\nÉcris 1, 2 ou 3 :');if(a!==null)alert(Number(a)-1===q[n][2]?'Bonne réponse !':'Réponse : '+q[n][1][q[n][2]])};
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}window.addEventListener('resize',resize);resize();
+function animate(){requestAnimationFrame(animate);if(spinning){root.rotation.y+=.004;moduleRoot.rotation.y+=.004}controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
